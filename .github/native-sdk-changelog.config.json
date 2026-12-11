@@ -5,7 +5,13 @@
       "shortName": "ios-client-sdk",
       "repo": "bucketeer-io/ios-client-sdk",
       "versionFile": "ios/bucketeer_flutter_client_sdk/Package.swift",
-      "versionRegex": "ios-client-sdk\\.git\",\\s*exact:\\s*\"([^\"]+)\""
+      "versionRegex": "ios-client-sdk\\.git\",\\s*exact:\\s*\"([^\"]+)\"",
+      "legacyVersionSources": [
+        {
+          "versionFile": "ios/bucketeer_flutter_client_sdk.podspec",
+          "versionRegex": "s\\.dependency\\s+'Bucketeer',\\s+'([^']+)'"
+        }
+      ]
     },
     {
       "name": "Android SDK",

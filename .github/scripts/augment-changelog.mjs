@@ -72,6 +72,24 @@ async function readVersion(filePath, regex, ref) {
   return m[1];
 }
 
+// The base ref can predate a change to where the version is declared, so fall back to the
+// previous locations listed in `legacyVersionSources`.
+async function readBaseVersion(native, ref) {
+  const sources = [
+    { versionFile: native.versionFile, versionRegex: native.versionRegex },
+    ...(native.legacyVersionSources || []),
+  ];
+  const errors = [];
+  for (const source of sources) {
+    try {
+      return await readVersion(source.versionFile, source.versionRegex, ref);
+    } catch (err) {
+      errors.push(err.message);
+    }
+  }
+  throw new Error(errors.join("; "));
+}
+
 function fetchReleasesBetween(repo, fromVersion, toVersion) {
   // GitHub Releases via gh CLI. Walk the most recent 100 releases and filter
   // to (fromVersion, toVersion]. 100 is enough for any wrapper SDK that bumps
@@ -292,7 +310,7 @@ async function main() {
     const newVersion = await readVersion(native.versionFile, native.versionRegex);
     let oldVersion;
     try {
-      oldVersion = await readVersion(native.versionFile, native.versionRegex, baseRef);
+      oldVersion = await readBaseVersion(native, baseRef);
     } catch (err) {
       console.warn(`[${native.name}] could not read base version, skipping: ${err.message}`);
       continue;
