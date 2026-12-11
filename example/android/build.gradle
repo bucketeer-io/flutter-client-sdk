@@ -4,14 +4,6 @@ allprojects {
         mavenCentral()
         maven { url 'https://jitpack.io' }
     }
-    // Temporary solution to fix the build problem when upgrading to Gradle 8.x and Kotlin 1.9.22.
-    // "Inconsistent JVM-target compatibility detected for tasks 'compileDebugJavaWithJavac' (1.8) and 'compileDebugKotlin' (17)."
-    // jvm on other module is 1.8 but the jvm is using by the AGP is 17 (default)
-    tasks.configureEach { task ->
-        if (task.class.name.startsWith("org.jetbrains.kotlin.gradle.tasks.KotlinCompile")) {
-            task.kotlinOptions.jvmTarget = "1.8"
-        }
-    }
 }
 
 rootProject.buildDir = '../build'
