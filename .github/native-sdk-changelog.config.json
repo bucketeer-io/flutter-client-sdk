@@ -4,8 +4,8 @@
       "name": "iOS SDK",
       "shortName": "ios-client-sdk",
       "repo": "bucketeer-io/ios-client-sdk",
-      "versionFile": "ios/bucketeer_flutter_client_sdk.podspec",
-      "versionRegex": "s\\.dependency\\s+'Bucketeer',\\s+'([^']+)'"
+      "versionFile": "ios/bucketeer_flutter_client_sdk/Package.swift",
+      "versionRegex": "ios-client-sdk\\.git\",\\s*exact:\\s*\"([^\"]+)\""
     },
     {
       "name": "Android SDK",
