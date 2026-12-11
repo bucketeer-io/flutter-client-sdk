@@ -49,6 +49,8 @@ make build-android
 make build-ios
 ```
 
+On Flutter versions before 3.50, the example app only builds for iOS when the repository is cloned into a folder named `bucketeer_flutter_client_sdk` ([flutter/flutter#186881](https://github.com/flutter/flutter/issues/186881)). Otherwise, Swift Package Manager fails with `unable to override package 'bucketeer_flutter_client_sdk' because its identity 'flutter-client-sdk' doesn't match`. Apps that install the SDK from pub.dev aren't affected.
+
 #### Update the iOS SDK
 
 Change the `ios-client-sdk` version in `ios/bucketeer_flutter_client_sdk/Package.swift` to an [iOS SDK release](https://github.com/bucketeer-io/ios-client-sdk/releases).

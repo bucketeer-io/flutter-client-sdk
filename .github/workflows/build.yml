@@ -46,6 +46,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Set up Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+
       - name: Cache Flutter dependencies
         uses: actions/cache@v4
         with:
@@ -72,8 +78,16 @@ jobs:
     timeout-minutes: 45
     env:
       XCODE_VERSION: "16.4"
+    # Swift Package Manager names a path-dependency plugin after its checkout directory, so the example app only
+    # resolves the plugin when the repository is checked out as bucketeer_flutter_client_sdk.
+    # https://github.com/flutter/flutter/issues/186881 (fixed in Flutter 3.50)
+    defaults:
+      run:
+        working-directory: bucketeer_flutter_client_sdk
     steps:
       - uses: actions/checkout@v4
+        with:
+          path: bucketeer_flutter_client_sdk
 
       - name: Select Xcode version
         run: sudo xcode-select -s '/Applications/Xcode_${{ env.XCODE_VERSION }}.app/Contents/Developer'
