@@ -1,5 +1,5 @@
 # Uncomment this line to define a global platform for your project
-platform :ios, '12.0'
+platform :ios, '13.0'
 
 # Using the CDN is significantly faster for CI environments.
 # source 'https://cdn.cocoapods.org/'

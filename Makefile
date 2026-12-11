@@ -19,9 +19,6 @@ build-android:
 build-ios:
 	cd example && flutter build ios --no-codesign --no-tree-shake-icons
 
-update-ios-sdk:
-	./hack/update-ios-sdk.sh ${IOS_SDK_VERSION}
-
 unit-test:
 	flutter test --coverage --coverage-path=./coverage/lcov.info
 
