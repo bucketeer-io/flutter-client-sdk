@@ -19,8 +19,7 @@
       "changelog-path": "CHANGELOG.md",
       "extra-files": [
         "pubspec.yaml",
-        "android/build.gradle",
-        "ios/bucketeer_flutter_client_sdk.podspec"
+        "android/build.gradle"
       ]
     }
   },
