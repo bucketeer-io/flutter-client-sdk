@@ -1,0 +1,11 @@
+framework module Bucketeer {
+  umbrella header "Bucketeer.h"
+  export *
+
+  module * { export * }
+}
+
+module Bucketeer.Swift {
+  header "Bucketeer-Swift.h"
+  requires objc
+}

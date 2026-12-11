@@ -1,0 +1,226 @@
+// swift-interface-format-version: 1.0
+// swift-compiler-version: Apple Swift version 6.1.2 effective-5.10 (swiftlang-6.1.2.1.2 clang-1700.0.13.5)
+// swift-module-flags: -target x86_64-apple-tvos12.0-simulator -enable-objc-interop -enable-library-evolution -swift-version 5 -enforce-exclusivity=checked -O -enable-experimental-feature DebugDescriptionMacro -enable-bare-slash-regex -module-name Bucketeer
+// swift-module-flags-ignorable: -no-verify-emitted-module-interface -interface-compiler-version 6.1.2
+import BackgroundTasks
+@_exported import Bucketeer
+import Foundation
+import SQLite3
+import Swift
+import SwiftUI
+import UIKit
+import _Concurrency
+import _StringProcessing
+import _SwiftConcurrencyShims
+@_hasMissingDesignatedInitializers @available(iOS 13.0, tvOS 13.0, *)
+final public class BKTBackgroundTask {
+  public static func enable()
+  @objc deinit
+}
+@available(iOS 14.0, tvOS 14.0, *)
+extension SwiftUI.Scene {
+  @_Concurrency.MainActor @preconcurrency public func enableBKTBackgroundTask() -> some SwiftUI.Scene
+  
+}
+@_hasMissingDesignatedInitializers public class BKTClient {
+  @objc deinit
+}
+extension Bucketeer.BKTClient {
+  public static func initialize(config: Bucketeer.BKTConfig, user: Bucketeer.BKTUser, timeoutMillis: Swift.Int64 = 5000, completion: ((Bucketeer.BKTError?) -> Swift.Void)? = nil) throws
+  public static func destroy() throws
+  public static var shared: Bucketeer.BKTClient {
+    get throws
+  }
+  public func boolVariation(featureId: Swift.String, defaultValue: Swift.Bool) -> Swift.Bool
+  public func boolVariationDetails(featureId: Swift.String, defaultValue: Swift.Bool) -> Bucketeer.BKTEvaluationDetails<Swift.Bool>
+  public func intVariation(featureId: Swift.String, defaultValue: Swift.Int) -> Swift.Int
+  public func intVariationDetails(featureId: Swift.String, defaultValue: Swift.Int) -> Bucketeer.BKTEvaluationDetails<Swift.Int>
+  public func doubleVariation(featureId: Swift.String, defaultValue: Swift.Double) -> Swift.Double
+  public func doubleVariationDetails(featureId: Swift.String, defaultValue: Swift.Double) -> Bucketeer.BKTEvaluationDetails<Swift.Double>
+  public func stringVariation(featureId: Swift.String, defaultValue: Swift.String) -> Swift.String
+  public func stringVariationDetails(featureId: Swift.String, defaultValue: Swift.String) -> Bucketeer.BKTEvaluationDetails<Swift.String>
+  public func objectVariation(featureId: Swift.String, defaultValue: Bucketeer.BKTValue) -> Bucketeer.BKTValue
+  public func objectVariationDetails(featureId: Swift.String, defaultValue: Bucketeer.BKTValue) -> Bucketeer.BKTEvaluationDetails<Bucketeer.BKTValue>
+  @available(*, deprecated, message: "use objectVariation(featureId:, defaultValue:) instead")
+  public func jsonVariation(featureId: Swift.String, defaultValue: [Swift.String : Swift.AnyHashable]) -> [Swift.String : Swift.AnyHashable]
+  public func track(goalId: Swift.String, value: Swift.Double = 0.0)
+  public func currentUser() -> Bucketeer.BKTUser?
+  public func updateUserAttributes(attributes: [Swift.String : Swift.String])
+  public func fetchEvaluations(timeoutMillis: Swift.Int64? = nil, completion: ((Bucketeer.BKTError?) -> Swift.Void)? = nil)
+  public func flush(completion: ((Bucketeer.BKTError?) -> Swift.Void)? = nil)
+  @available(*, deprecated, message: "use stringVariationDetails(featureId:, defaultValue:) instead")
+  public func evaluationDetails(featureId: Swift.String) -> Bucketeer.BKTEvaluation?
+  @discardableResult
+  public func addEvaluationUpdateListener(listener: any Bucketeer.EvaluationUpdateListener) -> Swift.String
+  public func removeEvaluationUpdateListener(key: Swift.String)
+  public func clearEvaluationUpdateListeners()
+}
+public protocol EvaluationUpdateListener {
+  func onUpdate()
+}
+public struct BKTConfig {
+  public class Builder {
+    public init()
+    public func with(apiKey: Swift.String) -> Bucketeer.BKTConfig.Builder
+    public func with(apiEndpoint: Swift.String) -> Bucketeer.BKTConfig.Builder
+    public func with(featureTag: Swift.String) -> Bucketeer.BKTConfig.Builder
+    public func with(eventsFlushInterval: Swift.Int64) -> Bucketeer.BKTConfig.Builder
+    public func with(eventsMaxQueueSize: Swift.Int) -> Bucketeer.BKTConfig.Builder
+    public func with(pollingInterval: Swift.Int64) -> Bucketeer.BKTConfig.Builder
+    public func with(backgroundPollingInterval: Swift.Int64) -> Bucketeer.BKTConfig.Builder
+    public func with(appVersion: Swift.String) -> Bucketeer.BKTConfig.Builder
+    public func with(wrapperSdkVersion: Swift.String) -> Bucketeer.BKTConfig.Builder
+    public func with(wrapperSdkSourceId: Swift.Int) -> Bucketeer.BKTConfig.Builder
+    public func with(logger: any Bucketeer.BKTLogger) -> Bucketeer.BKTConfig.Builder
+    public func build() throws -> Bucketeer.BKTConfig
+    public func with(enableStreaming: Swift.Bool) -> Bucketeer.BKTConfig.Builder
+    @objc deinit
+  }
+}
+extension Bucketeer.BKTConfig {
+  @available(*, deprecated, message: "Use the Builder class instead. Check the documentation for more information.")
+  public init(apiKey: Swift.String, apiEndpoint: Swift.String, featureTag: Swift.String, eventsFlushInterval: Swift.Int64 = Constant.DEFAULT_FLUSH_INTERVAL_MILLIS, eventsMaxQueueSize: Swift.Int = Constant.DEFAULT_MAX_QUEUE_SIZE, pollingInterval: Swift.Int64 = Constant.DEFAULT_POLLING_INTERVAL_MILLIS, backgroundPollingInterval: Swift.Int64 = Constant.DEFAULT_BACKGROUND_POLLING_INTERVAL_MILLIS, appVersion: Swift.String, logger: (any Bucketeer.BKTLogger)? = nil) throws
+}
+public enum BKTError : Swift.Error, Swift.Equatable {
+  case badRequest(message: Swift.String)
+  case unauthorized(message: Swift.String)
+  case forbidden(message: Swift.String)
+  case notFound(message: Swift.String)
+  case clientClosed(message: Swift.String)
+  case unavailable(message: Swift.String)
+  case apiServer(message: Swift.String)
+  case redirectRequest(message: Swift.String, statusCode: Swift.Int)
+  case payloadTooLarge(message: Swift.String)
+  case invalidHttpMethod(message: Swift.String)
+  case timeout(message: Swift.String, error: any Swift.Error, timeoutMillis: Swift.Int64)
+  case network(message: Swift.String, error: any Swift.Error)
+  case illegalArgument(message: Swift.String)
+  case illegalState(message: Swift.String)
+  case unknownServer(message: Swift.String, error: any Swift.Error, statusCode: Swift.Int)
+  case unknown(message: Swift.String, error: any Swift.Error)
+  public static func == (lhs: Bucketeer.BKTError, rhs: Bucketeer.BKTError) -> Swift.Bool
+}
+extension Bucketeer.BKTError : Foundation.LocalizedError {
+  public var errorDescription: Swift.String? {
+    get
+  }
+  public var failureReason: Swift.String? {
+    get
+  }
+}
+@available(*, deprecated, message: "Use BKTEvaluationDetails<T> instead")
+public struct BKTEvaluation : Swift.Equatable {
+  public let id: Swift.String
+  public let featureId: Swift.String
+  public let featureVersion: Swift.Int
+  public let userId: Swift.String
+  public let variationId: Swift.String
+  public let variationName: Swift.String
+  public let variationValue: Swift.String
+  public let reason: Bucketeer.BKTEvaluation.Reason
+  @available(*, deprecated, message: "Use BKTEvaluationDetails<T>.Reason instead")
+  public enum Reason : Swift.String, Swift.Codable, Swift.Hashable {
+    case target
+    case rule
+    case `default`
+    case client
+    case offVariation
+    case prerequisite
+    public init?(rawValue: Swift.String)
+    @available(*, deprecated, message: "Use BKTEvaluationDetails<T>.Reason instead")
+    public typealias RawValue = Swift.String
+    public var rawValue: Swift.String {
+      get
+    }
+  }
+  public static func == (a: Bucketeer.BKTEvaluation, b: Bucketeer.BKTEvaluation) -> Swift.Bool
+}
+public struct BKTEvaluationDetails<T> : Swift.Equatable where T : Swift.Equatable {
+  public let featureId: Swift.String
+  public let featureVersion: Swift.Int
+  public let userId: Swift.String
+  public let variationId: Swift.String
+  public let variationName: Swift.String
+  public let variationValue: T
+  public let reason: Bucketeer.BKTEvaluationDetails<T>.Reason
+  public enum Reason : Swift.String, Swift.Hashable {
+    case target
+    case rule
+    case `default`
+    @available(*, deprecated, message: "Reason `client` has been deprecated; use one of the `error*` reason cases instead.")
+    case client
+    case offVariation
+    case prerequisite
+    case holdout
+    case errorNoEvaluations
+    case errorFlagNotFound
+    case errorWrongType
+    case errorUserIdNotSpecified
+    case errorFeatureFlagIdNotSpecified
+    case errorException
+    case errorCacheNotFound
+    public static func fromString(value: Swift.String) -> Bucketeer.BKTEvaluationDetails<T>.Reason
+    public init?(rawValue: Swift.String)
+    public typealias RawValue = Swift.String
+    public var rawValue: Swift.String {
+      get
+    }
+  }
+  public static func == (lhs: Bucketeer.BKTEvaluationDetails<T>, rhs: Bucketeer.BKTEvaluationDetails<T>) -> Swift.Bool
+  public init(featureId: Swift.String, featureVersion: Swift.Int, userId: Swift.String, variationId: Swift.String, variationName: Swift.String, variationValue: T, reason: Bucketeer.BKTEvaluationDetails<T>.Reason)
+}
+public protocol BKTLogger {
+  func debug(message: Swift.String)
+  func warn(message: Swift.String)
+  func error(_ error: any Swift.Error)
+}
+public struct BKTUser {
+  public let id: Swift.String
+  public let attr: [Swift.String : Swift.String]
+  public class Builder {
+    public init()
+    public func with(id: Swift.String) -> Bucketeer.BKTUser.Builder
+    public func with(attributes: [Swift.String : Swift.String]) -> Bucketeer.BKTUser.Builder
+    public func build() throws -> Bucketeer.BKTUser
+    @objc deinit
+  }
+}
+extension Bucketeer.BKTUser {
+  @available(*, deprecated, message: "Use the Builder class instead. Check the documentation for more information.")
+  public init(id: Swift.String, attributes: [Swift.String : Swift.String] = [:]) throws
+}
+public enum BKTValue : Swift.Equatable, Swift.Codable, Swift.Hashable {
+  case boolean(Swift.Bool)
+  case string(Swift.String)
+  case number(Swift.Double)
+  case list([Bucketeer.BKTValue])
+  case dictionary([Swift.String : Bucketeer.BKTValue])
+  case null
+  public init(from decoder: any Swift.Decoder) throws
+  public func encode(to encoder: any Swift.Encoder) throws
+  public func asBoolean() -> Swift.Bool?
+  public func asString() -> Swift.String?
+  public func asInteger() -> Swift.Int?
+  public func asDouble() -> Swift.Double?
+  public func asList() -> [Bucketeer.BKTValue]?
+  public func asDictionary() -> [Swift.String : Bucketeer.BKTValue]?
+  public static func == (a: Bucketeer.BKTValue, b: Bucketeer.BKTValue) -> Swift.Bool
+  public func hash(into hasher: inout Swift.Hasher)
+  public var hashValue: Swift.Int {
+    get
+  }
+}
+extension Bucketeer.BKTValue : Swift.CustomStringConvertible {
+  public var description: Swift.String {
+    get
+  }
+}
+public struct Constant {
+  public static let DEFAULT_FLUSH_INTERVAL_MILLIS: Swift.Int64
+  public static let DEFAULT_MAX_QUEUE_SIZE: Swift.Int
+  public static let DEFAULT_POLLING_INTERVAL_MILLIS: Swift.Int64
+  public static let DEFAULT_BACKGROUND_POLLING_INTERVAL_MILLIS: Swift.Int64
+}
+@available(*, deprecated, message: "Use BKTEvaluationDetails<T>.Reason instead")
+extension Bucketeer.BKTEvaluation.Reason : Swift.RawRepresentable {}
+extension Bucketeer.BKTEvaluationDetails.Reason : Swift.RawRepresentable {}

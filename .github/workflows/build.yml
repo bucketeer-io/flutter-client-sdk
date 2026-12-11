@@ -68,8 +68,13 @@ jobs:
           make build-android
 
   build-example-app-ios:
+    name: build-example-app-ios (${{ matrix.package-manager }})
     runs-on: macos-15-xlarge
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        package-manager: [cocoapods, swiftpm]
     env:
       XCODE_VERSION: "16.4"
     steps:
@@ -89,6 +94,12 @@ jobs:
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
+
+      # Migrates the example app to Swift Package Manager for this run only, so the committed project keeps
+      # building on CocoaPods with older Flutter versions.
+      - name: Enable Swift Package Manager
+        if: matrix.package-manager == 'swiftpm'
+        run: flutter config --enable-swift-package-manager
 
       - name: Build the example app
         run: |

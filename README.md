@@ -42,6 +42,14 @@ make build-android
 make build-ios
 ```
 
+#### Update the iOS SDK
+
+CocoaPods users get the iOS SDK from the prebuilt framework in `ios/Frameworks`, and Swift Package Manager users get it from the version pinned in `ios/bucketeer_flutter_client_sdk/Package.swift`. This command updates both to an [iOS SDK release](https://github.com/bucketeer-io/ios-client-sdk/releases).
+
+```sh
+make update-ios-sdk IOS_SDK_VERSION=<VERSION>
+```
+
 ### Tests
 
 #### Unit test
