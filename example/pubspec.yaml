@@ -6,16 +6,16 @@ version: 2.0.0+2
 
 
 environment:
-  sdk: ">=2.15.0 <4.0.0"
-  flutter: ">=2.5.0"
+  sdk: ">=3.12.0 <4.0.0"
+  flutter: ">=3.44.0"
 
 dependencies:
   flutter:
     sdk: flutter
   bucketeer_flutter_client_sdk:
     path: ../
-  ua_client_hints: 1.2.2
-  shared_preferences: 2.2.3
+  ua_client_hints: 1.7.0
+  shared_preferences: 2.5.6
 
 dev_dependencies:
   flutter_driver:

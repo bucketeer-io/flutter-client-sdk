@@ -14,6 +14,13 @@
 
 See our [documentation](https://docs.bucketeer.io/sdk/client-side/flutter) to install the SDK.
 
+### Requirements
+
+- Flutter 3.44 or later (Dart 3.12 or later)
+- iOS 13.0 or later. On iOS, the SDK is installed through Swift Package Manager, which Flutter enables by default from 3.44. CocoaPods isn't supported since 3.0.0 because [CocoaPods trunk is read-only](https://blog.cocoapods.org/CocoaPods-Specs-Repo/). If you turned off Swift Package Manager, turn it back on with `flutter config --enable-swift-package-manager`.
+
+Apps that can't meet these requirements can keep using 2.x, which uses iOS SDK 2.3.2 through CocoaPods.
+
 ## Contributing
 
 We would ❤️ for you to contribute to Bucketeer and help improve it! Anyone can use and enjoy it!
@@ -41,6 +48,12 @@ make build-android
 ```sh
 make build-ios
 ```
+
+On Flutter versions before 3.50, the example app only builds for iOS when the repository is cloned into a folder named `bucketeer_flutter_client_sdk` ([flutter/flutter#186881](https://github.com/flutter/flutter/issues/186881)). Otherwise, Swift Package Manager fails with `unable to override package 'bucketeer_flutter_client_sdk' because its identity 'flutter-client-sdk' doesn't match`. Apps that install the SDK from pub.dev aren't affected.
+
+#### Update the iOS SDK
+
+Change the `ios-client-sdk` version in `ios/bucketeer_flutter_client_sdk/Package.swift` to an [iOS SDK release](https://github.com/bucketeer-io/ios-client-sdk/releases).
 
 ### Tests
 
