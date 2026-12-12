@@ -88,6 +88,8 @@ ios/fastlane/report.xml
 **/ios/Flutter/flutter_assets/
 **/ios/Flutter/flutter_export_environment.sh
 **/ios/Flutter/Flutter.podspec
+**/ios/Flutter/ephemeral/
+**/ios/**/swiftpm/Package.resolved
 **/ios/ServiceDefinitions.json
 **/ios/Runner/GeneratedPluginRegistrant.*
 **/ios/Runner/GoogleService-Info.plist
