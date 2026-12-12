@@ -1,5 +1,16 @@
 # Changelog
 
+## [3.0.0](https://github.com/bucketeer-io/flutter-client-sdk/compare/v2.2.2...v3.0.0) (2026-12-12)
+
+
+### ⚠ BREAKING CHANGES
+
+* The iOS SDK is installed only through Swift Package Manager. The minimum versions are now Flutter 3.44, Dart 3.12, and iOS 13.0.
+
+### Features
+
+* remove cocoapods support ([#43](https://github.com/bucketeer-io/flutter-client-sdk/issues/43)) ([50cf9aa](https://github.com/bucketeer-io/flutter-client-sdk/commit/50cf9aa3977ad51193469e29a890afe937ee14ff))
+
 ## [2.2.2](https://github.com/bucketeer-io/flutter-client-sdk/compare/v2.2.1...v2.2.2) (2026-06-18)
 
 
