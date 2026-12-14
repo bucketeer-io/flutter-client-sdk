@@ -68,6 +68,7 @@ void main() {
     expect(config.pollingInterval, 300000);
     expect(config.backgroundPollingInterval, 1800000);
     expect(config.appVersion, "1.0.0");
+    expect(config.enableStreaming, false);
   });
 
   test('BKTConfigBuilder Tests: success', () async {
@@ -91,5 +92,16 @@ void main() {
     expect(config.pollingInterval, 300000);
     expect(config.backgroundPollingInterval, 1800000);
     expect(config.appVersion, "1.0.0");
+    expect(config.enableStreaming, false);
+  });
+
+  test('BKTConfigBuilder Tests: enableStreaming', () async {
+    final config = BKTConfigBuilder()
+        .apiKey("api_key")
+        .apiEndpoint("demo.bucketeer.io")
+        .appVersion("1.0.0")
+        .enableStreaming(true)
+        .build();
+    expect(config.enableStreaming, true);
   });
 }

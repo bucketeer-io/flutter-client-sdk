@@ -54,6 +54,7 @@ class BKTClient {
         'pollingInterval': config.pollingInterval,
         'backgroundPollingInterval': config.backgroundPollingInterval,
         'appVersion': config.appVersion,
+        'enableStreaming': config.enableStreaming,
         'timeoutMillis': timeoutMillis,
         'userId': user.id,
         'userAttributes': user.attributes,

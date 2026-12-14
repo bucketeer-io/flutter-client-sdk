@@ -63,6 +63,7 @@ class BucketeerFlutterClientSdkPlugin : MethodCallHandler, FlutterPlugin {
 
   private fun initialize(call: MethodCall, methodChannelResult: MethodChannel.Result) {
     val debugging = (call.argument("debugging") as? Boolean) ?: false
+    val enableStreaming = (call.argument("enableStreaming") as? Boolean) ?: false
     val userId = call.argument("userId") as? String
     val apiKey = call.argument("apiKey") as? String
     val apiEndpoint = call.argument("apiEndpoint") as? String
@@ -124,6 +125,7 @@ class BucketeerFlutterClientSdkPlugin : MethodCallHandler, FlutterPlugin {
           return@let it
         }
         .appVersion(appVersion)
+        .enableStreaming(enableStreaming)
         .build()
       val user: BKTUser = BKTUser.builder()
         .id(userId)

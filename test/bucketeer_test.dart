@@ -12,6 +12,8 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   const channel = MethodChannel(Constants.methodChannelName);
+  // Arguments of the last `initialize` call sent to the native side.
+  Map<Object?, Object?>? initializeArguments;
 
   setUp(() async {
     TestWidgetsFlutterBinding.instance.defaultBinaryMessenger
@@ -19,6 +21,9 @@ void main() {
       var callMethod = CallMethods.values.firstWhere(
           (element) => element.name == methodCall.method,
           orElse: () => CallMethods.unknown);
+      if (callMethod == CallMethods.initialize) {
+        initializeArguments = Map.of(methodCall.arguments);
+      }
       var featureId = methodCall.arguments[CallMethodParams.featureId];
       var defaultValue = methodCall.arguments[CallMethodParams.defaultValue];
       switch (callMethod) {
@@ -661,6 +666,27 @@ void main() {
           ),
         ),
       );
+    });
+  });
+
+  group('initialize arguments', () {
+    test('sends enableStreaming false when it is not set', () async {
+      // setUp initializes with a config that does not set enableStreaming.
+      expect(initializeArguments?['enableStreaming'], false);
+    });
+
+    test('sends enableStreaming true when it is set', () async {
+      final config = BKTConfigBuilder()
+          .apiKey("apikey")
+          .apiEndpoint("api.bucketeer.io")
+          .appVersion("1.0.0")
+          .enableStreaming(true)
+          .build();
+      final user = BKTUserBuilder().id("userI123").build();
+
+      await BKTClient.initialize(config: config, user: user);
+
+      expect(initializeArguments?['enableStreaming'], true);
     });
   });
 }
