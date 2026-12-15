@@ -124,6 +124,9 @@ jobs:
         uses: gradle/actions/setup-gradle@ac638b010cf58a27ee6c972d7336334ccaf61c96 # v4.4.1
         with:
           cache-cleanup: on-success
+          # The app built for the tests holds API_KEY and API_ENDPOINT (compiled in by --dart-define).
+          # Never save Gradle build outputs: fork pull requests can read the caches saved on main.
+          gradle-home-cache-excludes: caches/build-cache-1
 
       - name: Install dependencies
         run: flutter pub get
@@ -161,4 +164,4 @@ jobs:
           BKT_API_KEY: ${{ secrets.BKT_API_KEY }}
           BKT_API_ENDPOINT: ${{ secrets.BKT_API_ENDPOINT }}
           TEST_GROUP: ${{ matrix.test-group }}
-          GRADLE_OPTS: -Dorg.gradle.daemon=true -Dorg.gradle.parallel=true -Dorg.gradle.caching=true -Dorg.gradle.jvmargs="-Xmx2g -XX:MaxMetaspaceSize=1g"
+          GRADLE_OPTS: -Dorg.gradle.daemon=true -Dorg.gradle.parallel=true -Dorg.gradle.jvmargs="-Xmx2g -XX:MaxMetaspaceSize=1g"
