@@ -12,6 +12,7 @@ class BKTConfig {
   final int backgroundPollingInterval;
   final String appVersion;
   final bool debugging;
+  final bool enableStreaming;
 
   const BKTConfig._(
       {required this.apiKey,
@@ -22,7 +23,8 @@ class BKTConfig {
       required this.pollingInterval,
       required this.backgroundPollingInterval,
       required this.appVersion,
-      required this.debugging});
+      required this.debugging,
+      required this.enableStreaming});
 }
 
 class BKTConfigBuilder {
@@ -35,6 +37,7 @@ class BKTConfigBuilder {
   int _backgroundPollingInterval = 0;
   String _appVersion = "";
   bool _debugging = false;
+  bool _enableStreaming = false;
 
   BKTConfigBuilder apiKey(String apiKey) {
     _apiKey = apiKey;
@@ -81,6 +84,14 @@ class BKTConfigBuilder {
     return this;
   }
 
+  /// Receive evaluation updates over a server-sent events (SSE) stream instead
+  /// of waiting for the next poll. Polling is still used while the stream is
+  /// unavailable. Default: false.
+  BKTConfigBuilder enableStreaming(bool enableStreaming) {
+    _enableStreaming = enableStreaming;
+    return this;
+  }
+
   /// Create an [BKTConfig] from the current builder configuration.
   /// Throws a [ArgumentError] if the `apiKey`, `apiEndpoint`, `appVersion` are empty.
   /// The native SDK will configure the following values by default when it is not set:
@@ -107,6 +118,7 @@ class BKTConfigBuilder {
         pollingInterval: _pollingInterval,
         backgroundPollingInterval: _backgroundPollingInterval,
         appVersion: _appVersion,
-        debugging: _debugging);
+        debugging: _debugging,
+        enableStreaming: _enableStreaming);
   }
 }

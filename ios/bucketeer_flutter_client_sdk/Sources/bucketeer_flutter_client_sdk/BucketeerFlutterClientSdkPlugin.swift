@@ -70,6 +70,10 @@ public class BucketeerFlutterClientSdkPlugin: NSObject, FlutterPlugin {
                 builder = builder.with(logger: logger)
             }
             
+            if let enableStreaming = arguments?["enableStreaming"] as? Bool {
+                builder = builder.with(enableStreaming: enableStreaming)
+            }
+            
             let bkConfig = try builder.build()
             let userAttributes = arguments?["userAttributes"] as? [String: String] ?? [:]
             let user = try BKTUser.Builder()
