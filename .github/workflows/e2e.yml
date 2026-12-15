@@ -12,6 +12,16 @@ on:
 env:
   FLUTTER_VERSION: "3.44.9"
 
+# One E2E run at a time against the shared E2E backend: the streaming tests write a flag per
+# platform, and two runs at once could hide each other's values. Other runs wait their turn
+# (queue: max keeps every waiting run instead of only the newest), and a running one is never
+# cancelled. Workflow level, not job level, so the Android and iOS jobs of one run still run
+# at the same time (they write different flags).
+# https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency#example-queueing-multiple-pending-runs
+concurrency:
+  group: flutter-e2e-backend
+  queue: max
+
 jobs:
   ios-integration-test:
     runs-on: macos-15-xlarge
@@ -23,6 +33,7 @@ jobs:
         test-group:
           - "general"
           - "optional-configurations"
+          - "streaming"
       fail-fast: false
     # Swift Package Manager names a path-dependency plugin after its checkout directory, so the example app only
     # resolves the plugin when the repository is checked out as bucketeer_flutter_client_sdk.
@@ -77,6 +88,8 @@ jobs:
         env:
           BKT_API_KEY: ${{ secrets.BKT_API_KEY }}
           BKT_API_ENDPOINT: ${{ secrets.BKT_API_ENDPOINT }}
+          # Only the streaming group builds the write key into its test app.
+          BKT_PUBLIC_API_KEY: ${{ matrix.test-group == 'streaming' && secrets.BKT_PUBLIC_API_KEY || '' }}
           TEST_GROUP: ${{ matrix.test-group }}
           DEVICE_ID: ${{ env.DEVICE_ID }}
         run: |
@@ -84,8 +97,10 @@ jobs:
             TEST_NAME="general test"
           elif [ "${{ matrix.test-group }}" = "optional-configurations" ]; then
             TEST_NAME="optional configurations test"
+          elif [ "${{ matrix.test-group }}" = "streaming" ]; then
+            TEST_NAME="streaming test"
           fi
-          cd example && flutter test -d $DEVICE_ID --dart-define=API_KEY=$BKT_API_KEY --dart-define=API_ENDPOINT=$BKT_API_ENDPOINT integration_test --name="$TEST_NAME"
+          cd example && flutter test -d $DEVICE_ID --dart-define=API_KEY=$BKT_API_KEY --dart-define=API_ENDPOINT=$BKT_API_ENDPOINT --dart-define=PUBLIC_API_KEY=$BKT_PUBLIC_API_KEY integration_test --name="$TEST_NAME"
 
   android-integration-test:
     runs-on: ubuntu-latest
@@ -103,6 +118,7 @@ jobs:
         test-group:
           - "general"
           - "optional-configurations"
+          - "streaming"
       fail-fast: false
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -159,9 +175,11 @@ jobs:
           force-avd-creation: false
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           disable-animations: true
-          script: cd example && flutter test --dart-define=API_KEY=$BKT_API_KEY --dart-define=API_ENDPOINT=$BKT_API_ENDPOINT integration_test --name="${{ matrix.test-group == 'general' && 'general test' || 'optional configurations test' }}"
+          script: cd example && flutter test --dart-define=API_KEY=$BKT_API_KEY --dart-define=API_ENDPOINT=$BKT_API_ENDPOINT --dart-define=PUBLIC_API_KEY=$BKT_PUBLIC_API_KEY integration_test --name="${{ matrix.test-group == 'general' && 'general test' || matrix.test-group == 'optional-configurations' && 'optional configurations test' || 'streaming test' }}"
         env:
           BKT_API_KEY: ${{ secrets.BKT_API_KEY }}
           BKT_API_ENDPOINT: ${{ secrets.BKT_API_ENDPOINT }}
+          # Only the streaming group builds the write key into its test app.
+          BKT_PUBLIC_API_KEY: ${{ matrix.test-group == 'streaming' && secrets.BKT_PUBLIC_API_KEY || '' }}
           TEST_GROUP: ${{ matrix.test-group }}
           GRADLE_OPTS: -Dorg.gradle.daemon=true -Dorg.gradle.parallel=true -Dorg.gradle.jvmargs="-Xmx2g -XX:MaxMetaspaceSize=1g"
