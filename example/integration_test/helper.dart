@@ -24,7 +24,7 @@ extension E2EBKTClient on BKTClient {
         timeoutMillis: timeoutMillis,
       );
       bool shouldRetry =
-          result.isFailure && result.asFailure is BKTNetworkException;
+          result.isFailure && result.asFailure.exception is BKTNetworkException;
       if (shouldRetry) {
         retryCount++;
         continue;
