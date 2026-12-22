@@ -19,6 +19,7 @@ on:
       - "**/yarn.lock"
       - "**/package-lock.json"
       - "**/pnpm-lock.yaml"
+      - "**/pubspec.lock"
       - ".trivyignore"
       - "osv-scanner.toml"
       - ".github/workflows/security-scan.yaml"
