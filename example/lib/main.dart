@@ -7,6 +7,7 @@ import 'package:ua_client_hints/ua_client_hints.dart';
 import 'constant.dart';
 
 const keyUserId = 'key_user_id';
+const keyEnableStreaming = 'key_enable_streaming';
 
 Future<Map<String, String>> userMap() async {
   final uaData = await userAgentData();
@@ -35,11 +36,7 @@ Future<void> main() async {
   runApp(const MyApp());
 }
 
-class _AppState extends State<MyApp>
-    with WidgetsBindingObserver
-    implements BKTEvaluationUpdateListener {
-  late final String _listenToken;
-
+class _AppState extends State<MyApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -51,56 +48,6 @@ class _AppState extends State<MyApp>
       home: const MyHomePage(title: 'Bucketeer Demo'),
     );
   }
-
-  @override
-  void initState() {
-    super.initState();
-    Future(() async {
-      // Generate UserId for Demo
-      final prefs = await SharedPreferences.getInstance();
-      var userId = prefs.getString(keyUserId);
-      if (userId == null) {
-        userId = 'demo-userId-${DateTime.now().millisecondsSinceEpoch}';
-        await prefs.setString(keyUserId, userId);
-      }
-      final config = BKTConfigBuilder()
-          .apiKey(Constants.apiKey)
-          .apiEndpoint(Constants.apiEndpoint)
-          .featureTag(Constants.exampleFeatureTag)
-          .debugging(true)
-          .eventsMaxQueueSize(Constants.exampleEventMaxQueueSize)
-          .eventsFlushInterval(Constants.exampleEventsFlushInterval)
-          .pollingInterval(Constants.examplePollingInterval)
-          .backgroundPollingInterval(Constants.exampleBackgroundPollingInterval)
-          .appVersion("1.0.0")
-          .build();
-      final user = BKTUserBuilder()
-          .id(userId)
-          .customAttributes({'app_version': "1.2.3"}).build();
-      final result = await BKTClient.initialize(config: config, user: user);
-      if (result.isSuccess) {
-        _listenToken =
-            await BKTClient.instance.addEvaluationUpdateListener(this);
-      } else if (result.isFailure) {
-        final errorMessage = result.asFailure.message;
-        debugPrint(errorMessage);
-      }
-    });
-    WidgetsBinding.instance.addObserver(this);
-  }
-
-  @override
-  void dispose() {
-    super.dispose();
-    WidgetsBinding.instance.removeObserver(this);
-    BKTClient.instance.removeEvaluationUpdateListener(_listenToken);
-  }
-
-  @override
-  void onUpdate() {
-    // EvaluationUpdateListener onUpdate()
-    debugPrint("EvaluationUpdateListener.onUpdate() called");
-  }
 }
 
 class MyHomePage extends StatefulWidget {
@@ -111,11 +58,139 @@ class MyHomePage extends StatefulWidget {
   State<MyHomePage> createState() => _MyHomePageState();
 }
 
-class _MyHomePageState extends State<MyHomePage> {
+class _MyHomePageState extends State<MyHomePage>
+    implements BKTEvaluationUpdateListener {
   final flagController =
       TextEditingController(text: Constants.exampleFeatureId);
   final goalController = TextEditingController(text: 'bucketeer-goal-id');
   final userIdController = TextEditingController(text: Constants.exampleUserId);
+
+  String? _listenToken;
+  String _flagValue = '-';
+  bool _streaming = false;
+
+  // True while the client starts or restarts. It locks the controls that
+  // restart the client, so two restarts can't overlap.
+  bool _restarting = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _startApp();
+  }
+
+  @override
+  void dispose() {
+    final listenToken = _listenToken;
+    if (listenToken != null) {
+      BKTClient.instance.removeEvaluationUpdateListener(listenToken);
+    }
+    super.dispose();
+  }
+
+  @override
+  void onUpdate() {
+    // EvaluationUpdateListener onUpdate()
+    debugPrint("EvaluationUpdateListener.onUpdate() called");
+    _refreshFlagValue();
+    showSnackbar(title: 'onUpdate', message: 'Evaluations updated');
+  }
+
+  Future<void> _startApp() async {
+    // Generate UserId for Demo
+    final prefs = await SharedPreferences.getInstance();
+    var userId = prefs.getString(keyUserId);
+    if (userId == null) {
+      userId = 'demo-userId-${DateTime.now().millisecondsSinceEpoch}';
+      await prefs.setString(keyUserId, userId);
+    }
+    _streaming = prefs.getBool(keyEnableStreaming) ?? false;
+    final result = await _startClient(_buildUser(userId));
+    if (result.isFailure) {
+      debugPrint(result.asFailure.message);
+    }
+    _setRestarting(false);
+  }
+
+  BKTConfig _buildConfig() {
+    return BKTConfigBuilder()
+        .apiKey(Constants.apiKey)
+        .apiEndpoint(Constants.apiEndpoint)
+        .featureTag(Constants.exampleFeatureTag)
+        .debugging(true)
+        .eventsMaxQueueSize(Constants.exampleEventMaxQueueSize)
+        .eventsFlushInterval(Constants.exampleEventsFlushInterval)
+        .pollingInterval(Constants.examplePollingInterval)
+        .backgroundPollingInterval(Constants.exampleBackgroundPollingInterval)
+        .enableStreaming(_streaming)
+        .appVersion("1.0.0")
+        .build();
+  }
+
+  BKTUser _buildUser(String userId) {
+    return BKTUserBuilder()
+        .id(userId)
+        .customAttributes({'app_version': "1.2.3"}).build();
+  }
+
+  Future<BKTResult<void>> _startClient(BKTUser user) async {
+    final result =
+        await BKTClient.initialize(config: _buildConfig(), user: user);
+    // destroy() removes every listener, so each new client needs it again.
+    // Added even when initialize fails: after a timeout or a network error the
+    // client keeps running and can still receive updates.
+    _listenToken = await BKTClient.instance.addEvaluationUpdateListener(this);
+    await _refreshFlagValue();
+    return result;
+  }
+
+  // Shows the value of the flag in the "Feature Flag Id" field, so a change
+  // from the server is visible without pressing a button.
+  Future<void> _refreshFlagValue() async {
+    final featureId = flagController.text.trim();
+    // Any flag type can be read as a string.
+    final value = featureId.isEmpty
+        ? '-'
+        : await BKTClient.instance
+            .stringVariation(featureId, defaultValue: 'default value');
+    if (!mounted) return;
+    setState(() => _flagValue = value);
+  }
+
+  void _setRestarting(bool restarting) {
+    if (!mounted) return;
+    setState(() => _restarting = restarting);
+  }
+
+  // Streaming is part of BKTConfig, which is fixed per client, so changing it
+  // needs a destroy and initialize.
+  Future<void> _switchStreaming(bool enabled) async {
+    setState(() {
+      _streaming = enabled;
+      _restarting = true;
+    });
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(keyEnableStreaming, enabled);
+
+    final currentUser = await BKTClient.instance.currentUser();
+    final user = currentUser.isSuccess
+        ? currentUser.asSuccess.data
+        : _buildUser(prefs.getString(keyUserId)!);
+
+    await BKTClient.instance.destroy();
+    final result = await _startClient(user);
+    _setRestarting(false);
+
+    if (result.isSuccess || result.asFailure.exception is BKTTimeoutException) {
+      showSnackbar(
+          title: 'Streaming',
+          message: enabled ? 'Streaming is on.' : 'Streaming is off.');
+    } else {
+      showSnackbar(
+          title: 'initialize',
+          message: 'Failed with error ${result.asFailure.message}');
+    }
+  }
 
   Future<void> _getStringVariation(String featureId) async {
     final result = await BKTClient.instance
@@ -178,27 +253,12 @@ class _MyHomePageState extends State<MyHomePage> {
 
   Future<void> _switchUser(String userId) async {
     // Note: Please initialize the Bucketeer again when switching the user
-    final config = BKTConfigBuilder()
-        .apiKey(Constants.apiKey)
-        .apiEndpoint(Constants.apiEndpoint)
-        .featureTag(Constants.exampleFeatureTag)
-        .debugging(true)
-        .eventsMaxQueueSize(Constants.exampleEventMaxQueueSize)
-        .eventsFlushInterval(Constants.exampleEventsFlushInterval)
-        .pollingInterval(Constants.examplePollingInterval)
-        .backgroundPollingInterval(Constants.exampleBackgroundPollingInterval)
-        .appVersion("1.0.0")
-        .build();
-    final user = BKTUserBuilder()
-        .id(userId)
-        .customAttributes({'app_version': "1.2.3"}).build();
+    final user = _buildUser(userId);
+    _setRestarting(true);
 
     await BKTClient.instance.destroy();
 
-    final result = await BKTClient.initialize(
-      config: config,
-      user: user,
-    );
+    final result = await _startClient(user);
 
     if (result.isSuccess || result.asFailure.exception is BKTTimeoutException) {
       /// BKTClient.initialize success
@@ -213,6 +273,7 @@ class _MyHomePageState extends State<MyHomePage> {
           title: 'initialize',
           message: 'Failed with error ${result.asFailure.message}');
     }
+    _setRestarting(false);
   }
 
   Future<void> _getCurrentUser() async {
@@ -253,7 +314,10 @@ class _MyHomePageState extends State<MyHomePage> {
                     controller: flagController,
                     decoration: const InputDecoration(
                         hintText: 'bucketeer-feature-flag'),
+                    onFieldSubmitted: (_) => _refreshFlagValue(),
                   ),
+                  const SizedBox(height: 12),
+                  Text('Current value: $_flagValue'),
                   const SizedBox(height: 12),
                   const Text('GET VARIATION',
                       style: TextStyle(fontWeight: FontWeight.bold)),
@@ -324,10 +388,12 @@ class _MyHomePageState extends State<MyHomePage> {
                   Row(
                     children: [
                       TextButton(
-                          child: const Text('SWITCH USER'),
-                          onPressed: () async {
-                            return _switchUser(userIdController.text);
-                          }),
+                          onPressed: _restarting
+                              ? null
+                              : () async {
+                                  return _switchUser(userIdController.text);
+                                },
+                          child: const Text('SWITCH USER')),
                       TextButton(
                         child: const Text('GET CURRENT USER'),
                         onPressed: () async {
@@ -335,6 +401,12 @@ class _MyHomePageState extends State<MyHomePage> {
                         },
                       )
                     ],
+                  ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Streaming'),
+                    value: _streaming,
+                    onChanged: _restarting ? null : _switchStreaming,
                   ),
                 ],
               ),
