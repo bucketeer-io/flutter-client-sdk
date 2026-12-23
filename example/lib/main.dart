@@ -36,7 +36,7 @@ Future<void> main() async {
   runApp(const MyApp());
 }
 
-class _AppState extends State<MyApp> {
+class _AppState extends State<MyApp> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -47,6 +47,18 @@ class _AppState extends State<MyApp> {
       ),
       home: const MyHomePage(title: 'Bucketeer Demo'),
     );
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    super.dispose();
+    WidgetsBinding.instance.removeObserver(this);
   }
 }
 
