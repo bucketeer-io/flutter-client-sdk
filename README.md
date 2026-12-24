@@ -49,12 +49,24 @@ make build-android
 make build-ios
 ```
 
-On Flutter versions before 3.50, the example app only builds for iOS when the repository is cloned into a folder named `bucketeer_flutter_client_sdk` ([flutter/flutter#186881](https://github.com/flutter/flutter/issues/186881)). Otherwise, Swift Package Manager fails with `unable to override package 'bucketeer_flutter_client_sdk' because its identity 'flutter-client-sdk' doesn't match`. Apps that install the SDK from pub.dev aren't affected.
+To build or run the example app on iOS, check your Flutter version first:
+
+- **Flutter 3.50 or later**: the repository folder can have any name.
+- **Flutter below 3.50**: the repository folder must be named `bucketeer_flutter_client_sdk`. Clone it with that name:
+
+  ```sh
+  git clone https://github.com/bucketeer-io/flutter-client-sdk.git bucketeer_flutter_client_sdk
+  ```
+
+  Otherwise, Swift Package Manager fails with `unable to override package 'bucketeer_flutter_client_sdk' because its identity 'flutter-client-sdk' doesn't match` ([flutter/flutter#186881](https://github.com/flutter/flutter/issues/186881)).
+
+Apps that install the SDK from pub.dev aren't affected.
 
 #### Try a real-time flag update (SSE)
 
 The example app uses the feature tag `flutter`. Before you run it, create a feature flag with the feature tag `flutter` in your Bucketeer console.
 
+- On iOS, check the folder name first (see [Build SDK for iOS](#build-sdk-for-ios)).
 - Run the example app:
 
   ```sh
