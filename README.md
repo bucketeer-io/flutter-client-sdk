@@ -49,7 +49,34 @@ make build-android
 make build-ios
 ```
 
-On Flutter versions before 3.50, the example app only builds for iOS when the repository is cloned into a folder named `bucketeer_flutter_client_sdk` ([flutter/flutter#186881](https://github.com/flutter/flutter/issues/186881)). Otherwise, Swift Package Manager fails with `unable to override package 'bucketeer_flutter_client_sdk' because its identity 'flutter-client-sdk' doesn't match`. Apps that install the SDK from pub.dev aren't affected.
+To build or run the example app on iOS, check your Flutter version first:
+
+- **Flutter 3.50 or later**: the repository folder can have any name.
+- **Flutter below 3.50**: the repository folder must be named `bucketeer_flutter_client_sdk`. Clone it with that name:
+
+  ```sh
+  git clone https://github.com/bucketeer-io/flutter-client-sdk.git bucketeer_flutter_client_sdk
+  ```
+
+  Otherwise, Swift Package Manager fails with `unable to override package 'bucketeer_flutter_client_sdk' because its identity 'flutter-client-sdk' doesn't match` ([flutter/flutter#186881](https://github.com/flutter/flutter/issues/186881)).
+
+Apps that install the SDK from pub.dev aren't affected.
+
+#### Try a real-time flag update (SSE)
+
+The example app uses the feature tag `flutter`. Before you run it, create a feature flag with the feature tag `flutter` in your Bucketeer console.
+
+- On iOS, check the folder name first (see [Build SDK for iOS](#build-sdk-for-ios)).
+- Run the example app:
+
+  ```sh
+  cd example && flutter run --dart-define=API_KEY=<API_KEY> --dart-define=API_ENDPOINT=<API_ENDPOINT>
+  ```
+
+- Enter your flag in **Feature Flag Id**.
+- Turn on the **Streaming** switch at the bottom of the screen (off by default, the same as the SDK). Flipping it destroys the client and starts it again in the new mode. The setting is kept after the app restarts.
+- In the Bucketeer console, change the value of the flag.
+- Watch the **Current value** line. It changes in about a second. With the switch off, the same change takes up to 60 seconds (the polling interval).
 
 #### Update the iOS SDK
 
