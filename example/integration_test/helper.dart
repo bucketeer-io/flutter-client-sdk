@@ -8,7 +8,7 @@ extension InitializeSuccess on BKTResult<void> {
 }
 
 extension E2EBKTClient on BKTClient {
-  /// This func will retry the BKTClient.initialize 3 times (default) if we got a network error.
+  /// Calls BKTClient.initialize up to [maxRetryTimes] times (3 by default) while it fails with a network error.
   static Future<BKTResult<void>> initializeWithRetryMechanism({
     required BKTConfig config,
     required BKTUser user,
@@ -24,9 +24,15 @@ extension E2EBKTClient on BKTClient {
         timeoutMillis: timeoutMillis,
       );
       bool shouldRetry =
-          result.isFailure && result.asFailure is BKTNetworkException;
+          result.isFailure && result.asFailure.exception is BKTNetworkException;
       if (shouldRetry) {
         retryCount++;
+        if (retryCount < maxRetryTimes) {
+          // The failed call still created the native client, and initialize
+          // on an existing client returns success without fetching. Destroy
+          // it so the next attempt creates a new client and fetches again.
+          await BKTClient.instance.destroy();
+        }
         continue;
       }
       break;
