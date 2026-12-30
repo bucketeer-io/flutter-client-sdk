@@ -12,27 +12,46 @@
 * remove cocoapods support ([#43](https://github.com/bucketeer-io/flutter-client-sdk/issues/43)) ([50cf9aa](https://github.com/bucketeer-io/flutter-client-sdk/commit/50cf9aa3977ad51193469e29a890afe937ee14ff))
 * support SSE for update evaluation ([#48](https://github.com/bucketeer-io/flutter-client-sdk/issues/48)) ([9d7400f](https://github.com/bucketeer-io/flutter-client-sdk/commit/9d7400f37302fd99f3c382df581808ac2f6f3ae9))
 
-## [2.2.2](https://github.com/bucketeer-io/flutter-client-sdk/compare/v2.2.1...v2.2.2) (2026-06-18)
-
-
-### Miscellaneous
-
-* bump ios sdk version to 2.3.2 ([#38](https://github.com/bucketeer-io/flutter-client-sdk/issues/38)) ([a824b17](https://github.com/bucketeer-io/flutter-client-sdk/commit/a824b17f10fa7868531a4c425b0a4a76826b05e7))
-
 <!-- native-sdk-changes:start -->
 
 ### Native SDK Changes
 
 This release also brings the following changes from the underlying native SDKs.
 
-#### iOS SDK ([v2.3.1...v2.3.2](https://github.com/bucketeer-io/ios-client-sdk/compare/v2.3.1...v2.3.2))
+#### iOS SDK ([v2.3.2...v2.4.0](https://github.com/bucketeer-io/ios-client-sdk/compare/v2.3.2...v2.4.0))
+
+##### Features
+
+* add the HOLDOUT evaluation reason ([ios-client-sdk#152](https://github.com/bucketeer-io/ios-client-sdk/issues/152))
+* **example:** add a streaming switch and real-time update demo ([ios-client-sdk#142](https://github.com/bucketeer-io/ios-client-sdk/issues/142))
+* support SSE for update evaluation ([ios-client-sdk#145](https://github.com/bucketeer-io/ios-client-sdk/issues/145))
 
 ##### Bug Fixes
 
-* build failure when using scipio to build the sdk as an xcframework ([ios-client-sdk#125](https://github.com/bucketeer-io/ios-client-sdk/issues/125))
+* make the user holder safe to use from two threads ([ios-client-sdk#157](https://github.com/bucketeer-io/ios-client-sdk/issues/157))
+* **scheduler:** switch tasks only when the app really leaves or returns ([ios-client-sdk#141](https://github.com/bucketeer-io/ios-client-sdk/issues/141))
+
+#### Android SDK ([v2.3.1...v2.4.0](https://github.com/bucketeer-io/android-client-sdk/compare/v2.3.1...v2.4.0))
+
+##### Features
+
+* add the HOLDOUT evaluation reason ([android-client-sdk#277](https://github.com/bucketeer-io/android-client-sdk/issues/277))
+* **sample:** add a streaming switch to the sample app ([android-client-sdk#261](https://github.com/bucketeer-io/android-client-sdk/issues/261))
+* support SSE for update evaluation ([android-client-sdk#269](https://github.com/bucketeer-io/android-client-sdk/issues/269))
+
+##### Bug Fixes
+
+* read an unknown reason type as ERROR_EXCEPTION, as documented ([android-client-sdk#278](https://github.com/bucketeer-io/android-client-sdk/issues/278))
+* **user:** make UserHolder safe to update and read from two threads ([android-client-sdk#259](https://github.com/bucketeer-io/android-client-sdk/issues/259))
 
 <!-- native-sdk-changes:end -->
 
+## [2.2.2](https://github.com/bucketeer-io/flutter-client-sdk/compare/v2.2.1...v2.2.2) (2026-06-18)
+
+
+### Miscellaneous
+
+* bump ios sdk version to 2.3.2 ([#38](https://github.com/bucketeer-io/flutter-client-sdk/issues/38)) ([a824b17](https://github.com/bucketeer-io/flutter-client-sdk/commit/a824b17f10fa7868531a4c425b0a4a76826b05e7))
 ## [2.2.1](https://github.com/bucketeer-io/flutter-client-sdk/compare/v2.2.0...v2.2.1) (2026-05-13)
 
 
